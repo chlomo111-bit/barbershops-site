@@ -167,7 +167,7 @@ function card(o){
   if(o.status==="attente")acts='<button class="btn ok" data-act="confirm" data-id="'+o.id+'">✅ Paiement reçu → créer l\'appli</button><button class="btn sm" data-act="refuse" data-id="'+o.id+'">Refuser</button>'+mailBtn(f,"recu")+mailBtn(f,"paye")+mailBtn(f,"annule");
   if(o.status==="en_cours")acts='<button class="btn sm" disabled>Création en cours (2-4 min)…</button>';
   if(o.status==="erreur")acts='<button class="btn main" data-act="confirm" data-id="'+o.id+'">↻ Relancer la création</button>';
-  if(o.status==="construction")acts='<a class="btn sm" href="https://'+esc(f.site)+'/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir le site ↗</a><button class="btn ok" data-act="actif" data-id="'+o.id+'">Bot installé → Actif</button>'+mailBtn(f,"paye");
+  if(o.status==="construction")acts='<button class="btn sm" data-act="cmd" data-id="'+o.id+'">📋 Commande d\'installation du bot</button><a class="btn sm" href="https://'+esc(f.site)+'/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir le site ↗</a><button class="btn ok" data-act="actif" data-id="'+o.id+'">Bot installé → Actif</button>'+mailBtn(f,"paye");
   if(o.status==="refuse")acts='<button class="btn sm" data-act="reopen" data-id="'+o.id+'">Remettre en attente</button>'+mailBtn(f,"annule")+'<button class="btn sm" style="color:var(--bad)" data-act="supprimer" data-id="'+o.id+'">🗑 Supprimer définitivement</button>';
   var logs=(o.log||[]).slice(-3).map(function(l){return "["+l.t+"]\n"+l.m}).join("\n\n");
   return '<div class="card order"><div><h3>'+esc(f.salon)+' <span class="pill p-'+st+'">'+esc(isLate(o)?"En retard":label(o.status))+'</span></h3>'+
@@ -226,6 +226,15 @@ async function act(what,id,btn){
       await saveOrder(o,"Paiement confirmé "+o.id);
       await gh("POST","/actions/workflows/"+WF+"/dispatches",{ref:"main",inputs:{order_id:o.id}});
       toast("✓ Création lancée, compte 2 à 4 minutes");watch();
+    }
+    if(what==="cmd"){
+      var fc=fields(o),sl=(o.site||fc.site||"").split(".")[0],dep=o.depot||(sl+"-barber");btn.disabled=false;
+      var tok=prompt("1/3 · Clé GitHub du salon (fine-grained, dépôt "+dep+" seulement, Contents Read/Write) :");if(!tok)return;
+      var pw=prompt("2/3 · Mot de passe de l'utilisateur « bot » créé dans le panel du salon (onglet כללי) :");if(!pw)return;
+      var ph=prompt("3/3 · Numéro WhatsApp du bot (vide = QR) :",String(fc.tel||""))||"";
+      var c="cd /opt && curl -fsSL https://barbershops.company/installer-client.sh -o installer-client.sh && GH_TOKEN='"+tok.trim()+"' ADMIN_PASSWORD='"+pw.trim().replace(/'/g,"")+"' BOT_PHONE='"+ph.replace(/\D/g,"")+"' bash /opt/installer-client.sh "+sl+" "+dep;
+      try{await navigator.clipboard.writeText(c);toast("✓ Commande copiée : colle-la dans le terminal du serveur (Centre des bots)")}catch(_){prompt("Copie cette commande :",c)}
+      return;
     }
     if(what==="wmail"||what==="wwa"){
       var fw=fields(o),acc=askAccess();btn.disabled=false;if(!acc)return;var txt=welcomeText(fw,acc[0],acc[1]);
