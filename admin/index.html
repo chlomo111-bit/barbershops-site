@@ -168,7 +168,7 @@ function card(o){
   if(o.status==="en_cours")acts='<button class="btn sm" disabled>Création en cours (2-4 min)…</button>';
   if(o.status==="erreur")acts='<button class="btn main" data-act="confirm" data-id="'+o.id+'">↻ Relancer la création</button>';
   if(o.status==="construction")acts='<a class="btn sm" href="https://'+esc(f.site)+'/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir le site ↗</a><button class="btn ok" data-act="actif" data-id="'+o.id+'">Bot installé → Actif</button>'+mailBtn(f,"paye");
-  if(o.status==="refuse")acts='<button class="btn sm" data-act="reopen" data-id="'+o.id+'">Remettre en attente</button>'+mailBtn(f,"annule");
+  if(o.status==="refuse")acts='<button class="btn sm" data-act="reopen" data-id="'+o.id+'">Remettre en attente</button>'+mailBtn(f,"annule")+'<button class="btn sm" style="color:var(--bad)" data-act="supprimer" data-id="'+o.id+'">🗑 Supprimer définitivement</button>';
   var logs=(o.log||[]).slice(-3).map(function(l){return "["+l.t+"]\n"+l.m}).join("\n\n");
   return '<div class="card order"><div><h3>'+esc(f.salon)+' <span class="pill p-'+st+'">'+esc(isLate(o)?"En retard":label(o.status))+'</span></h3>'+
     '<div class="meta"><b>'+esc(f.owner)+'</b> · <a href="https://wa.me/972'+esc(String(f.tel).replace(/\D/g,"").replace(/^0/,""))+'" target="_blank" rel="noopener">'+esc(f.tel)+'</a> · '+esc(f.addr)+'<br>🌐 '+esc(f.site)+' · 🎨 '+esc(f.theme)+' · 1er paiement <b>'+(f.setup+f.monthly)+' ₪</b> (install. '+f.setup+' + 1er mois '+f.monthly+(f.monthly===149?' · PRO':' · Base')+')'+(f.mail?' · ✉️ '+esc(f.mail):'')+(f.custom?' · <b style="color:var(--acc)">Panel sur mesure</b>':'')+'<br>Reçue le '+d.toLocaleDateString("fr-FR")+' à '+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</div>'+
@@ -185,6 +185,14 @@ function mailBtn(f,kind){
   var lab={recu:"📧 Mail : commande reçue + paiement",paye:"📧 Mail : paiement reçu",annule:"📧 Mail : commande annulée"}[kind];
   return '<a class="btn sm" style="text-align:center;text-decoration:none" href="mailto:'+encodeURIComponent(f.mail)+'?subject='+encodeURIComponent(T[0])+'&body='+encodeURIComponent(T[1])+'">'+lab+'</a>';
 }
+function welcomeText(f,u,pw){var slug=(f.site||"").split(".")[0],site="https://"+f.site+"/";
+  return "היי "+f.owner+" 🎉\n\nהכל מוכן! האפליקציה של "+f.salon+" באוויר והבוט מחובר ✅\n\n"+
+  "🌐 האתר ללקוחות:\n"+site+"\n\n🔐 פאנל הניהול:\n"+site+"#admin\nשם משתמש: "+u+"\nסיסמה: "+pw+"\n(אפשר לשנות את הסיסמה בפאנל)\n\n"+
+  "📖 המדריך המלא עם תמונות ודוגמאות:\nhttps://barbershops.company/bienvenue.html?s="+encodeURIComponent(slug)+"&n="+encodeURIComponent(f.owner)+"\n\n"+
+  "🚀 היום הראשון:\n1. נכנסים לפאנל ובודקים שעות, שירותים ומחירים\n2. קובעים תור ניסיון מהאתר\n3. שולחים ללקוחות: ״מהיום קובעים תור כאן״ + הקישור\n\n"+
+  "💬 בוואטסאפ של הבוט:\nהלקוחות מקבלים תפריט ממוספר (1 התור שלי · 2 להזיז · 3 לבטל · 4 כתובת · 5 שעות · 6 מחירים · 7 לקבוע · 8 לדבר איתך)"+(f.monthly===149?"\nואתה כותב ״ניהול״ לתפריט המנהל (תורים של היום/מחר, הפסקה, חופשה)":"")+"\n\n"+
+  "כל שאלה, אני כאן: 053-667-0760\nבהצלחה! ✂️\nשלמה · BarberShops";}
+function askAccess(){var u=prompt("Nom d'utilisateur du coiffeur dans son panel :","admin");if(!u)return null;var pw=prompt("Mot de passe du coiffeur (il n'est enregistré nulle part) :");if(!pw)return null;return [u.trim(),pw.trim()]}
 function row(o){
   var f=fields(o),late=isLate(o),paid=(o.payeMois||"")>=month();
   if(o.status==="gratuit")paid=true;
@@ -197,7 +205,7 @@ function row(o){
     '<td><a href="https://wa.me/972'+esc(String(f.tel).replace(/\D/g,"").replace(/^0/,""))+'" target="_blank" rel="noopener">'+esc(f.tel)+'</a></td>'+
     '<td><a href="https://'+esc(f.site)+'/" target="_blank" rel="noopener">'+esc(f.site)+'</a></td>'+
     '<td>'+esc(o.enLigneLe||"")+'</td>'+
-    '<td><input data-f="notes" value="'+esc(o.notes||"")+'" style="min-width:160px"></td></tr>';
+    '<td><input data-f="notes" value="'+esc(o.notes||"")+'" style="min-width:160px">'+((o.status==="actif"||o.status==="construction")?'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="wmail" data-id="'+o.id+'">📧 Mail bienvenue</button><button class="btn sm" data-act="wwa" data-id="'+o.id+'">💬 WhatsApp bienvenue</button></div>':'')+(o.status==="arrete"?'<button class="btn sm" style="color:var(--bad);margin-top:6px" data-act="supprimer" data-id="'+o.id+'">🗑 Supprimer</button>':'')+'</td></tr>';
 }
 function find(id){return orders.filter(function(o){return o.id===id})[0]}
 function wire(){
@@ -219,9 +227,24 @@ async function act(what,id,btn){
       await gh("POST","/actions/workflows/"+WF+"/dispatches",{ref:"main",inputs:{order_id:o.id}});
       toast("✓ Création lancée, compte 2 à 4 minutes");watch();
     }
+    if(what==="wmail"||what==="wwa"){
+      var fw=fields(o),acc=askAccess();btn.disabled=false;if(!acc)return;var txt=welcomeText(fw,acc[0],acc[1]);
+      if(what==="wmail"){if(!fw.mail){toast("Pas d'e-mail dans cette commande");return}location.href="mailto:"+encodeURIComponent(fw.mail)+"?subject="+encodeURIComponent("ברוכים הבאים! האפליקציה של "+fw.salon+" מוכנה ✅")+"&body="+encodeURIComponent(txt)}
+      else window.open("https://wa.me/972"+String(fw.tel).replace(/\D/g,"").replace(/^0/,"")+"?text="+encodeURIComponent(txt),"_blank");
+      return;
+    }
+    if(what==="supprimer"){
+      var fs=fields(o),slug=(o.site||fs.site||"").split(".")[0];
+      var t=prompt("⚠️ Suppression DÉFINITIVE de "+fs.salon+" : le dépôt GitHub (site, panel, rendez-vous, clients) et la commande seront effacés. Impossible de revenir en arrière.\n\nAvant : si le coiffeur a demandé ses données, exporte-les depuis son panel.\n\nPour confirmer, écris : "+(slug||"supprimer"));
+      if(t===null||t.trim()!==(slug||"supprimer")){if(t!==null)toast("Nom incorrect, rien n'a été supprimé");return btn.disabled=false}
+      await gh("POST","/actions/workflows/supprimer-salon.yml/dispatches",{ref:"main",inputs:{order_id:o.id}});
+      toast("✓ Suppression lancée (1 min). Sur le serveur, colle : pm2 delete "+slug+" && pm2 save && rm -rf /opt/bots/"+slug);
+      try{navigator.clipboard.writeText("pm2 delete "+slug+" && pm2 save && rm -rf /opt/bots/"+slug)}catch(_){}
+      setTimeout(refresh,60000);return;
+    }
     if(what==="refuse"){if(!confirm("Refuser cette commande ?"))return btn.disabled=false;o.status="refuse";await saveOrder(o)}
     if(what==="reopen"){o.status="attente";await saveOrder(o)}
-    if(what==="actif"){o.status="actif";o.payeMois=o.payeMois||"";await saveOrder(o,"Salon actif "+o.id);toast("✓ "+fields(o).salon+" est actif")}
+    if(what==="actif"){o.status="actif";o.payeMois=o.payeMois||"";await saveOrder(o,"Salon actif "+o.id);toast("✓ "+fields(o).salon+" est actif · envoie maintenant le mail et le WhatsApp de bienvenue (boutons dans la liste des abonnés)")}
     render();
   }catch(e){toast("Erreur : "+(e.status===403||e.status===404?"la clé GitHub n'a pas les droits (Contents + Actions en écriture)":e.message));btn.disabled=false}
 }
