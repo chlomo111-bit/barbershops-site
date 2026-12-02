@@ -219,11 +219,11 @@ input[dir=ltr]{text-align:right}
   </div>
   <div class="card"><h2>סיכום</h2><dl class="sum" id="sum"></dl></div>
   <div class="card">
-    <label class="opt" style="padding-top:0"><input type="checkbox" id="custom"><div><b>פאנל בהתאמה אישית · הקמה 199 ₪ חד־פעמי (במקום 99 ₪)</b><span>יש לך בקשה מיוחדת או פונקציה שחשוב לך שתהיה בפאנל? ספר לנו ונבנה אותה בשבילך.</span></div></label>
-    <label class="f" id="customWrap" hidden style="margin-top:10px">מה חשוב לך שיהיה בפאנל?
+    <label class="opt" style="padding-top:0"><input type="checkbox" id="custom"><div><b>מסלול פרו · 149 ₪ לחודש (במקום 99 ₪)</b><span>שירות אישי ישיר עם שלמה, 2 שינויים או תוספות בחודש לאתר ולפאנל, ותפריט מנהל בוואטסאפ (חוסמים הפסקה וסוגרים חופשה בהודעה).</span></div></label>
+    <label class="f" id="customWrap" hidden style="margin-top:10px">יש משהו שחשוב לך שנוסיף או נשנה? (לא חובה)
       <textarea id="customTxt" rows="4" maxlength="600" placeholder="למשל: מעקב אחרי מלאי מוצרים, מחיר שונה בסופ״ש, כמה ספרים במספרה עם יומן לכל אחד…"></textarea></label>
   </div>
-  <div class="price-note"><span>הקמה חד־פעמית <span id="setupPrice">99</span> ₪ + 99 ₪ לחודש<br><small style="font-weight:600;color:var(--ink-soft)">תשלום ראשון: הקמה + חודש ראשון · מחיר חודשי קבוע לתמיד</small></span><b><span id="firstPay">198</span> ₪</b></div>
+  <div class="price-note"><span>הקמה חד־פעמית <span id="setupPrice">100</span> ₪ + <span id="monthPrice">99</span> ₪ לחודש<br><small style="font-weight:600;color:var(--ink-soft)">תשלום ראשון: הקמה + חודש ראשון · אפשר להפסיק מתי שרוצים</small></span><b><span id="firstPay">199</span> ₪</b></div>
   <p style="margin:6px 0 0;font-size:12.5px;color:#8b8170">מחירים סופיים · עוסק פטור, ללא מע״מ</p>
   <label class="chk"><input type="checkbox" id="consent"><span>אני מאשר/ת ששלמה מ-BarberShops יקים לי את האפליקציה ויחזור אליי בוואטסאפ. <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="terms.html" target="_blank">תנאי שימוש</a></span></label>
 </section>
@@ -234,9 +234,9 @@ input[dir=ltr]{text-align:right}
   <p class="lede" id="doneTxt">שולחים את הפרטים…</p>
   <p><a href="#" id="waAgain" class="btn wa" hidden>וואטסאפ לא נפתח? לחצו כאן</a></p>
   <div class="card pay" style="text-align:right;margin-top:24px">
-    <h2>תשלום ראשון · <span id="payAmt">198</span> ₪</h2>
-    <p class="meta" style="margin:0 0 8px;font-weight:700">הקמה <span id="paySetup">99</span> ₪ + חודש ראשון 99 ₪</p>
-    <p class="hint">אפשר לשלם כבר עכשיו כדי שנתחיל מיד, או אחרי שנדבר. האפליקציה עולה לאוויר אחרי התשלום, ותקבלו קבלה. מהחודש השני, 99 ₪ בחודש, מחיר קבוע לתמיד.</p>
+    <h2>תשלום ראשון · <span id="payAmt">199</span> ₪</h2>
+    <p class="meta" style="margin:0 0 8px;font-weight:700">הקמה <span id="paySetup">100</span> ₪ + חודש ראשון <span id="payMonth">99</span> ₪</p>
+    <p class="hint">אפשר לשלם כבר עכשיו כדי שנתחיל מיד, או אחרי שנדבר. האפליקציה עולה לאוויר אחרי התשלום, ותקבלו קבלה. מהחודש השני, <span id="payMonth2">99</span> ₪ בחודש.</p>
     <a class="btn main" id="payCard" href="#" target="_blank" rel="noopener" hidden style="width:100%">תשלום בכרטיס אשראי ←</a>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
       <span style="font-weight:800">העברה בביט למספר <span dir="ltr">053-667-0760</span></span>
@@ -343,7 +343,6 @@ function check(n){
   if(n===2&&!readSvc().length){$("err").textContent="צריך לפחות שירות אחד";return false}
   if(n===3&&readHours().every(function(h){return h.c})){$("err").textContent="צריך לפחות יום פתוח אחד";return false}
   if(n===3&&readHours().some(function(h){return !h.c&&(!h.o||!h.e||h.o>=h.e)})){$("err").textContent="בדקו את השעות: הסגירה צריכה להיות אחרי הפתיחה";return false}
-  if(n===6&&$("custom").checked&&!$("customTxt").value.trim())return bad($("customTxt"),"ספר לנו בקצרה מה חשוב לך שיהיה בפאנל");
   if(n===6){
     if(!/^[a-z0-9-]{2,24}$/.test($("slug").value))return bad($("slug"),"כתובת: אותיות באנגלית, ספרות או מקף (2–24)");
     if(!$("consent").checked){$("err").textContent="צריך לאשר כדי לשלוח";return false}
@@ -381,11 +380,14 @@ function waMessage(){
   DAYS.forEach(function(d,i){L.push(d+": "+(f.horaires[i]==="fermé"?"סגור":f.horaires[i]))});
   L.push("","תור כל: "+f.creneauMin+" דקות","אפשר לקבוע: "+f.joursAvance+" ימים קדימה","הכי מאוחר לקבוע: "+f.delaiMinAvantRdv+" דקות לפני התור","מקסימום תורים ללקוח: "+b.maxFuturePerPhone,"",
     "הבוט:","אישור תור ללקוח: "+yn(b.sendConfirm),"תזכורת לפני התור: "+yn(b.sendReminder),"התראה אליי על תור חדש: "+yn(b.notifyAdmin),"בקשת ביקורת: "+yn(b.reviewAsk),"הודעה ללקוחות שלא חזרו: "+yn(b.winback),"");
-  if($("custom").checked)L.push("פאנל בהתאמה אישית: כן (הקמה 199 ש״ח)","הבקשות שלי לפאנל: "+($("customTxt").value.trim().replace(/\s*\n\s*/g," / ")||"נדבר על זה"),"");
+  L.push("מסלול: "+($("custom").checked?"פרו (149 ש״ח לחודש)":"בסיס (99 ש״ח לחודש)"),"הקמה: 100 ש״ח");
+  if($("custom").checked&&$("customTxt").value.trim())L.push("הבקשות שלי: "+$("customTxt").value.trim().replace(/\s*\n\s*/g," / "));
+  L.push("");
   L.push("תודה!");
   return L.join("\n");
 }
-$("custom").addEventListener("change",function(){$("customWrap").hidden=!this.checked;$("setupPrice").textContent=this.checked?"199":"99";$("firstPay").textContent=this.checked?"298":"198";if(this.checked)$("customTxt").focus();save()});
+function prices(){var pro=$("custom").checked,m=pro?149:99;$("monthPrice").textContent=m;$("firstPay").textContent=100+m;$("payAmt").textContent=100+m;$("payMonth").textContent=m;$("payMonth2").textContent=m}
+$("custom").addEventListener("change",function(){$("customWrap").hidden=!this.checked;prices();save()});
 var waUrl="";
 /* le facteur Cloudflare range la commande dans le panel BarberShops (silencieux : WhatsApp reste la voie principale) */
 var FACTEUR_URL="https://barbershops-facteur.chlomo111.workers.dev";
@@ -412,14 +414,13 @@ function show(n){
   $("bar").style.width=Math.min(100,n/STEPS*100)+"%";$("stepTxt").textContent=n>STEPS?"נשלח ✓":"שלב "+n+" מתוך "+STEPS;
   $("back").hidden=n===1||n>STEPS;$("nav").hidden=n>STEPS;
   $("next").textContent=n===STEPS?"שליחה ✓":"המשך ←";$("next").className="btn "+(n===STEPS?"wa":"main");
-  if(n===6&&$("custom").checked&&!$("customTxt").value.trim())return bad($("customTxt"),"ספר לנו בקצרה מה חשוב לך שיהיה בפאנל");
   if(n===6){if(!slugTouched&&!$("slug").value)$("slug").value=toSlug($("nom").value);updUrl();summary()}
   $("err").textContent="";window.scrollTo({top:0,behavior:"smooth"});save();
 }
-$("next").onclick=function(){if(!check(cur))return;if(cur===STEPS){$("payAmt").textContent=$("custom").checked?"298":"198";$("paySetup").textContent=$("custom").checked?"199":"99";send();show(STEPS+1);return}show(cur+1)};
+$("next").onclick=function(){if(!check(cur))return;if(cur===STEPS){prices();send();show(STEPS+1);return}show(cur+1)};
 $("back").onclick=function(){if(cur>1)show(cur-1)};
 
-load();$("customWrap").hidden=!$("custom").checked;$("setupPrice").textContent=$("custom").checked?"199":"99";$("firstPay").textContent=$("custom").checked?"298":"198";show(1);
+load();try{var qp=new URLSearchParams(location.search).get("plan");if(qp==="pro")$("custom").checked=true;else if(qp==="base")$("custom").checked=false}catch(_){}$("customWrap").hidden=!$("custom").checked;prices();show(1);
 })();
 </script>
 </body>

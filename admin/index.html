@@ -140,8 +140,8 @@ function fields(o){
   if(o._f)return o._f;var v={},m=o.message||"";
   m.split(/\n/).forEach(function(l){var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).trim(),x=l.slice(i+1).trim();if(!(k in v))v[k]=x}});
   var bs=m.match(/BS1:([A-Za-z0-9+/=]+)/);if(bs){try{var j=JSON.parse(new TextDecoder().decode(b64d(bs[1])));v["שם לתצוגה"]=j.nomAffiche;v["השם שלי"]=j.proprietaire;v["וואטסאפ של המספרה"]=j.whatsapp;v["כתובת האתר"]=j.slug+".barbershops.company";v["כתובת"]=j.adresse}catch(_){}}
-  var custom=/^כן/.test(v["פאנל בהתאמה אישית"]||"");
-  o._f={salon:v["שם לתצוגה"]||v["שם המספרה"]||"?",owner:v["השם שלי"]||"",tel:v["וואטסאפ של המספרה"]||"",site:o.site||v["כתובת האתר"]||"",addr:v["כתובת"]||"",theme:v["עיצוב"]||"",custom:custom,req:v["הבקשות שלי לפאנל"]||"",setup:custom?199:99};
+  var custom=/^כן/.test(v["פאנל בהתאמה אישית"]||"")||/^פרו/.test(v["מסלול"]||"");
+  o._f={salon:v["שם לתצוגה"]||v["שם המספרה"]||"?",owner:v["השם שלי"]||"",tel:v["וואטסאפ של המספרה"]||"",site:o.site||v["כתובת האתר"]||"",addr:v["כתובת"]||"",theme:v["עיצוב"]||"",custom:custom,req:v["הבקשות שלי לפאנל"]||"",setup:v["מסלול"]?100:(custom?199:99),monthly:/^פרו/.test(v["מסלול"]||"")?149:99};
   return o._f;
 }
 function isLate(o){if(o.status!=="actif"||!(+o.mensuel))return false;var now=new Date();return (o.payeMois||"")<month(now)&&now.getDate()>=10}
@@ -171,7 +171,7 @@ function card(o){
   if(o.status==="refuse")acts='<button class="btn sm" data-act="reopen" data-id="'+o.id+'">Remettre en attente</button>';
   var logs=(o.log||[]).slice(-3).map(function(l){return "["+l.t+"]\n"+l.m}).join("\n\n");
   return '<div class="card order"><div><h3>'+esc(f.salon)+' <span class="pill p-'+st+'">'+esc(isLate(o)?"En retard":label(o.status))+'</span></h3>'+
-    '<div class="meta"><b>'+esc(f.owner)+'</b> · <a href="https://wa.me/972'+esc(String(f.tel).replace(/\D/g,"").replace(/^0/,""))+'" target="_blank" rel="noopener">'+esc(f.tel)+'</a> · '+esc(f.addr)+'<br>🌐 '+esc(f.site)+' · 🎨 '+esc(f.theme)+' · 1er paiement <b>'+(f.setup+99)+' ₪</b> (install. '+f.setup+' + 1er mois 99)'+(f.custom?' · <b style="color:var(--acc)">Panel sur mesure</b>':'')+'<br>Reçue le '+d.toLocaleDateString("fr-FR")+' à '+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</div>'+
+    '<div class="meta"><b>'+esc(f.owner)+'</b> · <a href="https://wa.me/972'+esc(String(f.tel).replace(/\D/g,"").replace(/^0/,""))+'" target="_blank" rel="noopener">'+esc(f.tel)+'</a> · '+esc(f.addr)+'<br>🌐 '+esc(f.site)+' · 🎨 '+esc(f.theme)+' · 1er paiement <b>'+(f.setup+f.monthly)+' ₪</b> (install. '+f.setup+' + 1er mois '+f.monthly+(f.monthly===149?' · PRO':' · Base')+')'+(f.custom?' · <b style="color:var(--acc)">Panel sur mesure</b>':'')+'<br>Reçue le '+d.toLocaleDateString("fr-FR")+' à '+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</div>'+
     (f.custom&&f.req?'<div class="meta" style="margin-top:6px">✍️ <b>Demandes :</b> <span dir="auto">'+esc(f.req)+'</span></div>':'')+
     '<details><summary>Message complet</summary><pre dir="rtl">'+esc(o.message)+'</pre></details>'+(logs?'<details><summary>Journal de création</summary><pre>'+esc(logs)+'</pre></details>':'')+
     '</div><div class="acts">'+acts+'</div></div>';
@@ -204,8 +204,8 @@ async function act(what,id,btn){
   var o=find(id);if(!o)return;btn.disabled=true;
   try{
     if(what==="confirm"){
-      if(!confirm("Paiement de "+fields(o).salon+" bien reçu ("+(fields(o).setup+99)+" ₪ : installation + 1er mois) ? L'appli va être créée et mise en ligne."))return btn.disabled=false;
-      o.status="en_cours";o.installPayee=true;o.installation=fields(o).setup;o.mensuel=o.mensuel||99;o.payeMois=month();o.payeLe=new Date().toISOString();
+      if(!confirm("Paiement de "+fields(o).salon+" bien reçu ("+(fields(o).setup+fields(o).monthly)+" ₪ : installation + 1er mois) ? L'appli va être créée et mise en ligne."))return btn.disabled=false;
+      o.status="en_cours";o.installPayee=true;o.installation=fields(o).setup;o.mensuel=o.mensuel||fields(o).monthly;o.payeMois=month();o.payeLe=new Date().toISOString();
       await saveOrder(o,"Paiement confirmé "+o.id);
       await gh("POST","/actions/workflows/"+WF+"/dispatches",{ref:"main",inputs:{order_id:o.id}});
       toast("✓ Création lancée, compte 2 à 4 minutes");watch();
