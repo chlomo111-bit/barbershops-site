@@ -147,6 +147,7 @@ input[dir=ltr]{text-align:right}
     <h2>יצירת קשר</h2>
     <div class="grid">
       <label class="f">השם שלך <input id="owner" required autocomplete="name" placeholder="שם פרטי ומשפחה"></label>
+      <label class="f">דוא״ל <input id="email" required type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com"><small>לשם נשלח אישור הזמנה ואישור תשלום</small></label>
       <label class="f">וואטסאפ של המספרה <input id="whatsapp" required type="tel" inputmode="tel" dir="ltr" placeholder="050-000-0000"><small>לשם הלקוחות כותבים לך</small></label>
       <label class="f full">מספרים שיקבלו התראה על כל תור חדש <input id="admins" type="tel" inputmode="tel" dir="ltr" placeholder="050-000-0000, 052-000-0000"><small>אפשר כמה מספרים, מופרדים בפסיק. ריק = הוואטסאפ של המספרה</small></label>
     </div>
@@ -269,7 +270,13 @@ var THEMES=[
   {id:"silver",n:"כסף מודרני",c:["#0a0b0c","#a7b0bb","#eef0f3"]},
   {id:"blue",n:"כחול לילה",c:["#07090c","#4f93d6","#e6eef6"]},
   {id:"rose",n:"רוז גולד",c:["#0c0809","#d36a86","#f6e6ea"]},
-  {id:"green",n:"ירוק אמרלד",c:["#070b09","#4fc08c","#e6f5ee"]}
+  {id:"green",n:"ירוק אמרלד",c:["#070b09","#4fc08c","#e6f5ee"]},
+  {id:"purple",n:"סגול מלכותי",c:["#0a080c","#9b6fd0","#efe6f6"]},
+  {id:"copper",n:"נחושת",c:["#0c0907","#d0875c","#f6ebe3"]},
+  {id:"red",n:"אדום וינטג׳",c:["#0c0807","#cf5f5c","#f6e4e3"]},
+  {id:"teal",n:"טורקיז",c:["#070b0b","#5cc4c0","#e3f5f4"]},
+  {id:"cream",n:"שמנת בהירה",c:["#f5f1ea","#b8903e","#1a160f"]},
+  {id:"white",n:"לבן וכחול",c:["#f2f4f7","#4a7cc0","#0e131a"]}
 ];
 var DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 var SVC={
@@ -322,7 +329,7 @@ $("nom").addEventListener("input",function(){if(!$("nomAffiche").dataset.t)$("no
 $("nomAffiche").addEventListener("input",function(){this.dataset.t=1});
 
 /* ---------- draft ---------- */
-var FIELDS=["customTxt","nom","nomAffiche","type","public","ville","adresse","slogan","owner","whatsapp","admins","slot","days","lead","maxFut","slug"],CHK=["custom","bConfirm","bReminder","bAdmin","bReview","bWinback"];
+var FIELDS=["customTxt","nom","nomAffiche","type","public","ville","adresse","slogan","owner","email","whatsapp","admins","slot","days","lead","maxFut","slug"],CHK=["custom","bConfirm","bReminder","bAdmin","bReview","bWinback"];
 function save(){try{var d={theme:st.theme,svc:readSvc(),hours:readHours(),svcTouched:!!st.svcTouched,slugTouched:slugTouched,step:cur};FIELDS.forEach(function(f){d[f]=$(f).value});CHK.forEach(function(f){d[f]=$(f).checked});localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}}
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
   if(d){FIELDS.forEach(function(f){if(d[f]!=null)$(f).value=d[f]});CHK.forEach(function(f){if(d[f]!=null)$(f).checked=d[f]});st.svcTouched=d.svcTouched;slugTouched=d.slugTouched;if(d.nomAffiche)$("nomAffiche").dataset.t=1}
@@ -337,6 +344,7 @@ function check(n){
   if(n===1){
     var req=[["nom","שם המספרה"],["nomAffiche","שם לתצוגה"],["ville","עיר"],["adresse","כתובת"],["owner","השם שלך"]];
     for(var i=0;i<req.length;i++)if(!$(req[i][0]).value.trim())return bad($(req[i][0]),"חסר: "+req[i][1]);
+    if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($("email").value.trim()))return bad($("email"),"כתובת דוא״ל לא תקינה");
     if(!phone($("whatsapp").value))return bad($("whatsapp"),"מספר וואטסאפ לא תקין (05X-XXXXXXX)");
     var a=$("admins").value.trim();if(a&&a.split(/[,\s]+/).filter(Boolean).some(function(x){return !phone(x)}))return bad($("admins"),"אחד ממספרי ההתראה לא תקין");
   }
@@ -372,7 +380,7 @@ function waMessage(){
   var L=["היי שלמה,","מילאתי את הטופס באתר ואשמח שתבנה לי את האפליקציה. אלה הפרטים:","",
     "שם המספרה: "+f.nom,"שם לתצוגה: "+f.nomAffiche,"סוג העסק: "+f.type];
   if(f.public)L.push("למי השירות: "+f.public);
-  L.push("עיר: "+f.ville,"כתובת: "+f.adresse,"משפט מתחת לשם: "+f.slogan,"השם שלי: "+f.proprietaire,"וואטסאפ של המספרה: "+f.whatsapp,
+  L.push("עיר: "+f.ville,"כתובת: "+f.adresse,"משפט מתחת לשם: "+f.slogan,"השם שלי: "+f.proprietaire,"מייל: "+$("email").value.trim(),"וואטסאפ של המספרה: "+f.whatsapp,
     "מספרים לקבלת התראות: "+f.adminsWhatsapp.filter(function(x){return x!=="0536670760"}).join(", "),
     "כתובת האתר: "+f.slug+".barbershops.company","עיצוב: "+th.n,"","שירותים:");
   f.services.forEach(function(s){L.push("- "+s.nom+", "+s.duree+" דקות, "+s.prix+" ש״ח")});
