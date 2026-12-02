@@ -349,7 +349,7 @@ footer a{color:var(--ink-soft)}
       <button class="intro-skip" type="button" id="introSkip">כניסה לאתר ←</button>
     </div>
     <div class="intro-frame">
-      <video id="introVid" src="promo.mp4" poster="promo-poster.jpg" muted playsinline preload="metadata"></video>
+      <video id="introVid" src="promo.mp4" poster="promo-poster.jpg" playsinline preload="auto"></video>
       <button class="intro-sound" type="button" id="introSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span>להפעלה עם קול</span></button>
       <div class="intro-bar" aria-hidden="true"><i id="introBar"></i></div>
     </div>
@@ -940,8 +940,20 @@ footer a{color:var(--ink-soft)}
     clearTimeout(closeT);intro.hidden=false;intro.classList.remove("closing");document.body.style.overflow="hidden";
     vid.preload="auto";try{vid.currentTime=0;}catch(e){}
     vid.muted=!withSound;snd.hidden=!!withSound;
-    var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;snd.hidden=false;vid.play().catch(function(){});});
+    var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;snd.hidden=false;vid.play().catch(function(){});armUnmute();});
     document.getElementById("introSkip").focus();
+  }
+  /* the browser blocked sound: turn it on at the visitor's first touch, click or key (except "skip") */
+  function armUnmute(){
+    var evs=["pointerdown","touchstart","keydown"];
+    function on(e){
+      if(intro.hidden||!vid.muted){off();return;}
+      if(e.target&&e.target.closest&&e.target.closest("#introSkip"))return;
+      if(e.type==="keydown"&&e.key==="Escape")return;
+      off();vid.muted=false;snd.hidden=true;try{vid.currentTime=0;}catch(x){}vid.play().catch(function(){});
+    }
+    function off(){evs.forEach(function(t){document.removeEventListener(t,on,true);});}
+    evs.forEach(function(t){document.addEventListener(t,on,true);});
   }
   function closeIntro(){
     intro.classList.add("closing");document.body.style.overflow="";
@@ -955,7 +967,7 @@ footer a{color:var(--ink-soft)}
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!intro.hidden)closeIntro();});
   document.getElementById("watchBtn").addEventListener("click",function(){openIntro(true);});
   var seen=false;try{seen=sessionStorage.getItem("bs-intro")==="1";sessionStorage.setItem("bs-intro","1");}catch(e){}
-  if(!seen && !/[?&]nointro/.test(location.search)) openIntro(false);
+  if(!seen && !/[?&]nointro/.test(location.search)) openIntro(true);
 
   /* ---------- lead form -> WhatsApp ---------- */
   var lf=document.getElementById("leadForm"),lok=document.getElementById("leadOk"),lerr=document.getElementById("fErr"),waUrl="";
