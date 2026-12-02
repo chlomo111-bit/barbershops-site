@@ -231,9 +231,9 @@ async function act(what,id,btn){
       var fc=fields(o),sl=(o.site||fc.site||"").split(".")[0],dep=o.depot||(sl+"-barber");btn.disabled=false;
       var tok=prompt("1/3 · Clé GitHub du salon (fine-grained, dépôt "+dep+" seulement, Contents Read/Write) :");if(!tok)return;
       var pw=prompt("2/3 · Mot de passe de l'utilisateur « bot » créé dans le panel du salon (onglet כללי) :");if(!pw)return;
-      var ph=prompt("3/3 · Numéro WhatsApp du bot (vide = QR) :",String(fc.tel||""))||"";
-      var c="cd /opt && curl -fsSL https://barbershops.company/installer-client.sh -o installer-client.sh && GH_TOKEN='"+tok.trim()+"' ADMIN_PASSWORD='"+pw.trim().replace(/'/g,"")+"' BOT_PHONE='"+ph.replace(/\D/g,"")+"' bash /opt/installer-client.sh "+sl+" "+dep;
-      try{await navigator.clipboard.writeText(c);toast("✓ Commande copiée : colle-la dans le terminal du serveur (Centre des bots)")}catch(_){prompt("Copie cette commande :",c)}
+      var pro=fc.monthly===149,ph=pro?(prompt("3/3 · Formule Pro : numéro WhatsApp dédié du salon (vide = QR) :","")||""):"";
+      var c="cd /opt && curl -fsSL https://barbershops.company/installer-client.sh -o installer-client.sh && GH_TOKEN='"+tok.trim()+"' ADMIN_PASSWORD='"+pw.trim().replace(/'/g,"")+"' BOT_PHONE='"+ph.replace(/\D/g,"")+"'"+(pro?"":" WA_MODE=shared")+" bash /opt/installer-client.sh "+sl+" "+dep;
+      try{await navigator.clipboard.writeText(c);toast("✓ Commande copiée : colle-la dans le terminal du serveur"+(pro?"":" · formule Base : le salon passe par le numéro BarberShops, rien à scanner"))}catch(_){prompt("Copie cette commande :",c)}
       return;
     }
     if(what==="wmail"||what==="wwa"){

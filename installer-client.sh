@@ -10,6 +10,7 @@
 #  - GH_TOKEN : clé GitHub avec Contents Read/Write sur le dépôt du salon
 #  - ADMIN_PASSWORD : mot de passe de l'utilisateur « bot » créé dans le panel du salon (onglet כללי)
 #  - BOT_PHONE (facultatif) : numéro du bot → code d'appairage au lieu du QR
+#  - WA_MODE=shared : formule Base, le salon passe par le numéro central BarberShops (pas de SIM, pas de QR)
 set -e
 SLUG="$1"; REPO="$2"; PORT="$3"
 OWNER="${GH_OWNER:-chlomo111-bit}"
@@ -42,6 +43,7 @@ ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
 PORT=$PORT
 BOT_PHONE=${BOT_PHONE:-}
 STATUS_PHONES=0536670760
+WA_MODE=${WA_MODE:-}
 EOF
 chmod 600 .env
 
@@ -53,4 +55,9 @@ fi
 pm2 start bot.js --name "$SLUG" --cwd "$DIR" >/dev/null && pm2 save >/dev/null
 echo ""
 echo "✅ Bot « $SLUG » lancé (pm2, port $PORT)."
-echo "   Connexion WhatsApp : panel du salon → onglet וואטסאפ (QR ou code), ou : pm2 logs $SLUG"
+if [ "$WA_MODE" = "shared" ]; then
+  [ -f /opt/bots/barbershops-admin/gateway.key ] || echo "⚠️  Le numéro central BarberShops n'est pas installé (/opt/bots/barbershops-admin) : le salon ne pourra pas envoyer de messages."
+  echo "   Formule Base : le salon utilise le numéro BarberShops. Rien à scanner, c'est prêt."
+else
+  echo "   Connexion WhatsApp : panel du salon → onglet וואטסאפ (QR ou code), ou : pm2 logs $SLUG"
+fi
