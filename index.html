@@ -356,6 +356,21 @@ footer a{color:var(--ink-soft)}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* ---------- premier écran : l'offre en un coup d'œil ---------- */
+.quick{padding:86px 18px 40px;max-width:980px;margin:0 auto;text-align:center}
+.quick .gift{display:inline-block;background:rgba(255,194,75,.12);border:1px solid rgba(255,194,75,.45);color:var(--accent);font-weight:800;font-size:14px;line-height:1.35;padding:8px 14px;border-radius:40px;margin-bottom:14px}
+.quick h1{font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:900;margin:0 0 12px}
+.quick h1 em{font-style:normal;color:var(--accent)}
+.quick .sub{color:var(--ink-soft);font-size:clamp(17px,2.4vw,20px);margin:0 auto 18px;max-width:640px;line-height:1.45}
+.quick .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 auto 18px;max-width:860px;text-align:right}
+@media (min-width:760px){.quick .grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+.quick .it{background:#16120c;border:1px solid #2e261b;border-radius:14px;padding:10px 12px}
+.quick .it b{display:inline;font-size:15px;margin-right:4px}
+.quick .it span{display:block;color:var(--ink-soft);font-size:13px;line-height:1.35;margin-top:3px}
+.quick .it i{font-style:normal;font-size:17px}
+.quick .qcta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.quick .price{color:var(--ink-soft);font-size:14px;margin:12px auto 0;text-align:center!important;max-width:none}
 </style>
 </head>
 <body>
@@ -380,6 +395,24 @@ footer a{color:var(--ink-soft)}
 </header>
 
 <main id="top">
+<section class="quick" id="quick" aria-label="מה מקבלים">
+  <div class="gift">🎁 ל-10 המספרות הראשונות: הקמה בחינם + חודש ראשון במתנה</div>
+  <h1>אפליקציית תורים <em>ובוט וואטסאפ</em><br>למספרה שלך</h1>
+  <p class="sub">הלקוחות קובעים תור לבד, הבוט מאשר ומזכיר בוואטסאפ, ואתה מנהל הכל מהטלפון. מוכן תוך 24 שעות, בלי להתקין כלום.</p>
+  <div class="grid">
+    <div class="it"><i>📱</i><b>אפליקציה משלך</b><span>עם השם, השירותים והמחירים של המספרה</span></div>
+    <div class="it"><i>🕑</i><b>תורים 24/7</b><span>הלקוח בוחר יום, שעה ושירות, גם בשתיים בלילה</span></div>
+    <div class="it"><i>💬</i><b>בוט וואטסאפ</b><span>אישור תור, תזכורת יום לפני ואישור הגעה</span></div>
+    <div class="it"><i>📅</i><b>פאנל ניהול</b><span>יומן, לקוחות, שעות פתיחה וחופשות במקום אחד</span></div>
+    <div class="it"><i>⭐</i><b>ביקורות אמיתיות</b><span>רק לקוחות שהגיעו יכולים לדרג</span></div>
+    <div class="it"><i>🔁</i><b>לקוחות חוזרים</b><span>מי שלא הגיע מזמן מקבל הודעה שמחזירה אותו</span></div>
+  </div>
+  <div class="qcta">
+    <a class="btn main" href="start.html?v=11">יאללה, בונים לי אפליקציה ←</a>
+    <a class="btn ghost" href="#flight">לראות איך זה עובד</a>
+  </div>
+  <p class="price">99 ₪ לחודש · בלי התחייבות · מקומות מוגבלים</p>
+</section>
 <section class="flight" id="flight" aria-label="איך זה עובד">
   <div class="stage" id="stage">
     <div class="bg" id="bg" aria-hidden="true"></div>
@@ -1044,8 +1077,7 @@ footer a{color:var(--ink-soft)}
   intro.addEventListener("click",function(e){if(e.target===intro)closeIntro();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!intro.hidden)closeIntro();});
   document.getElementById("watchBtn").addEventListener("click",function(){openIntro(true);});
-  var seen=false;try{seen=sessionStorage.getItem("bs-intro")==="1";sessionStorage.setItem("bs-intro","1");}catch(e){}
-  if(!seen && !/[?&]nointro/.test(location.search)) openIntro(true);
+  /* la vidéo ne s'ouvre plus toute seule : le premier écran explique l'offre tout de suite (08.12.2026) */
 
   /* ---------- lead form -> WhatsApp ---------- */
   var lf=document.getElementById("leadForm"),lok=document.getElementById("leadOk"),lerr=document.getElementById("fErr"),waUrl="";
